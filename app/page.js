@@ -8,6 +8,7 @@ import MapaDelCuerpo from "./cuerpo";
 import Tutorial, { tutorialVisto } from "./tutorial";
 import BotonEscuchar from "./escuchar";
 import Consentimiento, { consentimientoDado, guardarConsentimiento } from "./consentimiento";
+import AvisoGineco from "./aviso-gineco";
 import { Icono, Logo } from "./marca";
 import {
   aplicarRespuestas,
@@ -32,7 +33,6 @@ import {
   MOTIVOS_FRECUENTES,
   motivoConEvolucion,
   CAMPOS_GINECO,
-  POR_QUE_GINECO,
   PREGUNTA_DE_CONTROL,
   SIN_DATO,
   SIN_DATO_PERSONAL,
@@ -724,6 +724,10 @@ export default function Home() {
   const [motivo, setMotivo] = useState(MOTIVO_VACIO);
   const [audio, setAudio] = useState(null);
   const [transcripcion, setTranscripcion] = useState("");
+  const [enviasteAudio, setEnviasteAudio] = useState(false);
+  // Lo que la IA escuchó en los audios de las respuestas: [{ pregunta, texto }].
+  const [escuchados, setEscuchados] = useState([]);
+  const [avisoGinecoVisto, setAvisoGinecoVisto] = useState(false);
   const [preguntas, setPreguntas] = useState([]); // ronda actual: [{ campo, pregunta }]
   const [respuestas, setRespuestas] = useState([]); // una por pregunta: { texto, audio }
   const [actual, setActual] = useState(0);
@@ -939,6 +943,9 @@ export default function Home() {
         for (const [id, valor] of Object.entries(guardada.base)) nueva[id] ||= valor;
       }
       setTranscripcion(r.transcripcion);
+      setEnviasteAudio(Boolean(audio));
+      setEscuchados([]);
+      setAvisoGinecoVisto(false);
       setAlarma(r.alarma);
       setFicha(nueva);
       setRespondidas([]);
@@ -998,7 +1005,15 @@ export default function Home() {
         if (r.audio) campos[`audio_${i}`] = r.audio.blob;
       });
       const r = await pedirFicha(campos);
-      const nueva = fijarElegidos(aplicarRespuestas(r.ficha, todas));
+      // Lo que la IA escuchó en cada audio: se muestra al paciente y, si la IA no llenó el
+      // campo de esa pregunta, se usa tal cual para que el audio no se pierda.
+      const oidos = (r.transcripciones || [])
+        .filter((t) => preguntas[t.indice] && lista[t.indice]?.audio)
+        .map((t) => ({ campo: preguntas[t.indice].campo, pregunta: preguntas[t.indice].pregunta, texto: t.texto }));
+      const conAudios = { ...r.ficha };
+      for (const o of oidos) if (o.campo in conAudios && !String(conAudios[o.campo] || "").trim()) conAudios[o.campo] = o.texto;
+      if (oidos.length) setEscuchados((antes) => [...antes, ...oidos]);
+      const nueva = fijarElegidos(aplicarRespuestas(conAudios, todas));
       if (r.alarma) setAlarma(r.alarma);
       setRespondidas(todas);
       if (r.preguntas.length > 0 && ronda < MAX_RONDAS) {
@@ -1114,6 +1129,9 @@ export default function Home() {
     setEvolucionElegida("");
     setAudio(null);
     setTranscripcion("");
+    setEnviasteAudio(false);
+    setEscuchados([]);
+    setAvisoGinecoVisto(false);
     setPreguntas([]);
     setRespuestas([]);
     setActual(0);
@@ -1217,6 +1235,11 @@ export default function Home() {
           setPidiendoConsentimiento(false);
           analizar();
         }}
+      />
+
+      <AvisoGineco
+        abierto={paso === 1 && CAMPOS_GINECO.includes(campoActual) && !avisoGinecoVisto}
+        onContinuar={() => setAvisoGinecoVisto(true)}
       />
 
       <div className="mx-auto flex w-full max-w-xl flex-col gap-5 px-4 py-6">
@@ -1522,11 +1545,27 @@ export default function Home() {
         {paso === 1 && respuesta && (
           <>
             {ronda === 1 && transcripcion && (
-              <details className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
-                <summary className="cursor-pointer font-medium text-slate-700">
-                  Ver lo que escuchamos de tu relato
-                </summary>
+              <details open className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm" data-transcripcion-relato>
+                <summary className="cursor-pointer font-medium text-slate-700">Lo que escuchamos de tu audio</summary>
                 <p className="mt-2 whitespace-pre-wrap text-slate-700">{transcripcion}</p>
+              </details>
+            )}
+            {ronda === 1 && enviasteAudio && !transcripcion && (
+              <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" data-sin-transcripcion>
+                No pudimos escribir lo que dijiste en tu audio. Responde las preguntas y, al final, revisa tu ficha:
+                puedes corregir cualquier dato tocándolo.
+              </p>
+            )}
+            {ronda > 1 && escuchados.length > 0 && (
+              <details className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm" data-escuchados-ronda>
+                <summary className="cursor-pointer font-medium text-slate-700">Lo que escuchamos de tus audios</summary>
+                <div className="mt-2 flex flex-col gap-2 text-slate-700">
+                  {escuchados.map((e, i) => (
+                    <p key={i} className="whitespace-pre-wrap">
+                      <strong className="font-semibold text-tinta">{e.pregunta}</strong> {e.texto}
+                    </p>
+                  ))}
+                </div>
               </details>
             )}
             {ronda > 1 && (
@@ -1614,11 +1653,6 @@ export default function Home() {
                   </div>
                 </div>
               )}
-              {CAMPOS_GINECO.includes(campoActual) && (
-                <p className="mt-4 rounded-xl border border-borde bg-slate-50 px-4 py-3 text-sm text-slate-700" data-por-que>
-                  {POR_QUE_GINECO}
-                </p>
-              )}
               {pideDetalle && (
                 <p
                   role="status"
@@ -1689,6 +1723,23 @@ export default function Home() {
         {/* Paso 3: la ficha como hoja, editable al tocar, guardado y envío */}
         {paso === 2 && (
           <>
+            {(transcripcion || escuchados.length > 0) && (
+              <details className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm" data-escuchados>
+                <summary className="cursor-pointer font-medium text-slate-700">Lo que escuchamos de tus audios</summary>
+                <div className="mt-2 flex flex-col gap-2 text-slate-700">
+                  {transcripcion && (
+                    <p className="whitespace-pre-wrap">
+                      <strong className="font-semibold text-tinta">Tu relato:</strong> {transcripcion}
+                    </p>
+                  )}
+                  {escuchados.map((e, i) => (
+                    <p key={i} className="whitespace-pre-wrap">
+                      <strong className="font-semibold text-tinta">{e.pregunta}</strong> {e.texto}
+                    </p>
+                  ))}
+                </div>
+              </details>
+            )}
             <section className={`${tarjeta} animar-entrada flex items-center gap-4`} data-lista>
               <svg viewBox="0 0 48 48" className="animar-check h-14 w-14 shrink-0" aria-hidden="true">
                 <circle cx="24" cy="24" r="22" className="fill-marca" />

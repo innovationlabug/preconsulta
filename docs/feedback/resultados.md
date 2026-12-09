@@ -106,7 +106,7 @@ Las dos personas de 45 a 59 años usaron la voz. Fuera de eso, no se ve un patr�
 
 | Pedido | Cuántos | Qué se hace |
 | --- | --- | --- |
-| Que la ficha le llegue sola al médico o al centro de salud, sin tener que enviarla | 2 | Siguiente etapa: enlace propio del consultorio ([SPEC del fork](../../ESTADO-2-11.md#siguiente-etapa)) |
+| Que la ficha le llegue sola al médico o al centro de salud, sin tener que enviarla | 2 | Siguiente etapa: enlace propio del consultorio ([SPEC del fork](../estado/ESTADO-2-11.md#siguiente-etapa)) |
 | Todo con toques, escribir menos | 1 | Siguiente etapa: relato más corto y más respuestas con botones |
 | Iniciar sesión y guardar consultas anteriores | 1 | Hoy el historial queda en el teléfono ([decisión 5](../decisiones.md#5-historial-de-consultas-en-el-teléfono-no-en-una-base-de-datos-14-de-octubre-de-2026)); cuentas solo si hay reglas para datos de salud |
 | Enviar exámenes de laboratorio | 1 | Por evaluar, con el mismo cuidado que las fotos ([decisión 13](../decisiones.md#13-sin-fotos-de-lesiones-solo-de-medicamentos-26-de-octubre-de-2026)) |

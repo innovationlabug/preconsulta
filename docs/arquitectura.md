@@ -92,4 +92,4 @@ aplicarRespuestas(ficha, respondidas, { final: true }); // escribe "No sabe", "N
 
 Con `npm run dev`, la parte del servidor también corre en tu computadora, en `http://localhost:3000/api/ficha`.
 
-Ver también: [API](api.md) · [Decisiones](decisiones.md) · [Volver al README](../README.es.md)
+Ver también: [API](api.md) · [Decisiones](decisiones.md) · [Volver al README](../README.md)

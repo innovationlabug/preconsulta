@@ -37,7 +37,8 @@ Respuesta:
 
 ```json
 {
-  "transcripcion": "",
+  "transcripcion": "Desde hace tres días me duele la cabeza por las tardes…",
+  "transcripciones": [],
   "alarma": "",
   "ficha": { "motivo": "Dolor de cabeza por las tardes", "inicio": "Hace tres días", "duracion": "", "...": "..." },
   "preguntas": [
@@ -75,7 +76,7 @@ const interaccion = await ia.interactions.create({
 const salida = JSON.parse(interaccion.output_text);
 ```
 
-`ESQUEMA` es un esquema JSON armado a partir de `lib/ficha.js` con cuatro campos: `transcripcion`, `alarma`, `ficha` (23 campos de texto) y `preguntas` (hasta 5 `{ campo, pregunta }`, donde `campo` debe ser uno de los campos de la ficha). Pedir un esquema en vez de texto libre es lo que hace que cada ficha regrese con las mismas secciones, en el mismo orden, y ligar cada pregunta a un campo es lo que permite seguir preguntando hasta completar la ficha.
+`ESQUEMA` es un esquema JSON armado a partir de `lib/ficha.js` con cinco campos: `transcripcion` (lo que dice el audio del relato), `transcripciones` (lo que dice cada audio de respuesta, en el paso completar), `alarma`, `ficha` (24 campos de texto) y `preguntas` (hasta 5 `{ campo, pregunta }`, donde `campo` debe ser uno de los campos de la ficha). Las preguntas de salud de la mujer y "Preguntas para el médico" no las pide la IA: las agrega `filtrarPreguntas` en `lib/preguntas.js` (decisiones 18 y 21). Pedir un esquema en vez de texto libre es lo que hace que cada ficha regrese con las mismas secciones, en el mismo orden, y ligar cada pregunta a un campo es lo que permite seguir preguntando hasta completar la ficha.
 
 ## 3. APIs del navegador
 
@@ -87,4 +88,4 @@ const salida = JSON.parse(interaccion.output_text);
 | `https://wa.me/?text=…` | Enviar la ficha como texto por WhatsApp (el paciente elige el contacto) |
 | `mailto:?subject=…&body=…` | Enviar la ficha por correo |
 
-Ver también: [Arquitectura](arquitectura.md) · [Volver al README](../README.es.md)
+Ver también: [Arquitectura](arquitectura.md) · [Volver al README](../README.md)

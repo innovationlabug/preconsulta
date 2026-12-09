@@ -53,16 +53,32 @@ test("'Preguntas para el médico' siempre se hace: en la última ronda o si la I
   assert.deepEqual(filtrarPreguntas([], { modo: "primera", ficha: { ...ficha, dudas: "¿Es grave?" }, yaPreguntados: [] }), []);
 });
 
-test("menstruación no pasa el filtro si el motivo no lo amerita", () => {
+test("salud de la mujer: la IA no la pregunta; la app la pone junta al final, con 'dudas' al último", () => {
   const ficha = { ...fichaVacia(), motivo: "Tos" };
-  const preguntas = [{ campo: "menstruacion", pregunta: "¿Cuándo fue tu última menstruación?" }, { campo: "habitos", pregunta: "¿Fumas?" }];
   const mujer = { sexo: "Femenino", edad: "29" };
+  const deIA = [
+    { campo: "menstruacion", pregunta: "¿Cuándo fue tu última menstruación?" },
+    { campo: "habitos", pregunta: "¿Fumas?" },
+    { campo: "alergias", pregunta: "¿Alergias?" },
+  ];
+  // Ronda que no es la última: solo lo de la IA, sin menstruación
   assert.deepEqual(
-    filtrarPreguntas(preguntas, { modo: "primera", ficha, yaPreguntados: [], perfil: { ...mujer, motivo: "Tos" } }).map((p) => p.campo),
-    ["habitos"]
+    filtrarPreguntas(deIA, { modo: "primera", ficha, yaPreguntados: [], perfil: mujer }).map((p) => p.campo),
+    ["alergias", "habitos"]
   );
+  // Última ronda: caben 5; las obligatorias desplazan a las de menor prioridad
   assert.deepEqual(
-    filtrarPreguntas(preguntas, { modo: "primera", ficha, yaPreguntados: [], perfil: { ...mujer, motivo: "Dolor de estómago" } }).map((p) => p.campo),
-    ["menstruacion", "habitos"]
+    filtrarPreguntas(deIA, { modo: "primera", ficha, yaPreguntados: [], perfil: mujer, ultima: true }).map((p) => p.campo),
+    ["alergias", "menstruacion", "embarazos", "vidaSexual", "dudas"]
   );
+  // A un hombre o a una mujer de 15 años no
+  for (const perfil of [{ sexo: "Masculino", edad: "29" }, { sexo: "Femenino", edad: "15" }]) {
+    assert.deepEqual(
+      filtrarPreguntas([], { modo: "primera", ficha, yaPreguntados: [], perfil }).map((p) => p.campo),
+      ["dudas"]
+    );
+  }
+  // De "usted" cuando llena otra persona
+  const deUsted = filtrarPreguntas([], { modo: "primera", ficha, yaPreguntados: [], perfil: mujer, deUsted: true });
+  assert.match(deUsted[0].pregunta, /la paciente/);
 });

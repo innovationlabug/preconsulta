@@ -32,13 +32,13 @@ Dos entregas: un feature nuevo, feedback con usuarios reales y correcciones a pa
 
 ## Cierre: 27 de octubre al 2 de noviembre
 
-- [x] [ESTADO-27-10](../ESTADO-27-10.md) con el plan de la última semana
+- [x] [ESTADO-27-10](estado/ESTADO-27-10.md) con el plan de la última semana
 - [x] Formularios de pacientes y médicos publicados en Google Forms
 - [x] 14 respuestas de pacientes analizadas en [resultados.md](feedback/resultados.md)
 - [ ] Respuestas de médicos (pasa a la siguiente etapa)
 - [x] Quitar del repositorio los PDF con nombres de personas reales
 - [x] Artículo del proceso completo, por fases
-- [x] [ESTADO-2-11](../ESTADO-2-11.md) con resultados, conclusiones y aprendizajes
+- [x] [ESTADO-2-11](estado/ESTADO-2-11.md) con resultados, conclusiones y aprendizajes
 - [x] Continuar como fork en innovationlabug ([decisión 14](decisiones.md#14-continuar-preconsulta-como-un-fork-en-innovationlabug-2-de-noviembre-de-2026))
 
 ## Trabajo futuro

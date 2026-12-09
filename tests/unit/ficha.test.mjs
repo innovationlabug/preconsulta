@@ -68,7 +68,7 @@ test("fichaComoTexto sin negritas sirve para correo", () => {
 
 // ---- Modos: primera vez y consulta de control ----
 import { PARTES_CABEZA } from "../../lib/zonas.js";
-import { aplicarRespuestas, camposPreguntables, ginecoRelevante, motivoClinico, seccionesPara, SIN_DATO, SIN_DATO_PERSONAL, SIN_RESPUESTA } from "../../lib/ficha.js";
+import { aplicarRespuestas, camposPreguntables, motivoClinico, preguntarGineco, preguntasGineco, seccionesPara, SIN_DATO, SIN_DATO_PERSONAL, SIN_RESPUESTA } from "../../lib/ficha.js";
 
 test("la sección de evolución solo aparece en la consulta de control", () => {
   const primera = seccionesPara("primera").map((s) => s.titulo);
@@ -156,9 +156,11 @@ test("la sección gineco-obstétrica solo aplica a mujeres de 10 años o más", 
   assert.equal(aplicaGineco({ sexo: "Femenino", edad: "29" }), true);
   assert.equal(aplicaGineco({ sexo: "Femenino", edad: "" }), true);
   assert.equal(aplicaGineco({ sexo: "Femenino", edad: "7" }), false);
+  assert.equal(aplicaGineco({ sexo: "Femenino", edad: "15" }), false);
+  assert.equal(aplicaGineco({ sexo: "Femenino", edad: "16" }), true);
   assert.equal(aplicaGineco({ sexo: "Masculino", edad: "29" }), false);
   assert.equal(aplicaGineco({}), false);
-  assert.ok(camposPreguntables("primera", { sexo: "Femenino", motivo: "Dolor de estómago" }).includes("menstruacion"));
+  assert.ok(camposPreguntables("primera", { sexo: "Femenino", edad: "29" }).includes("menstruacion"));
   assert.ok(!camposPreguntables("primera", { sexo: "Masculino" }).includes("menstruacion"));
   assert.ok(!camposPreguntables("primera").includes("mediciones")); // las mediciones nunca se preguntan
 });
@@ -190,23 +192,18 @@ test("porcentajeCompleto cuenta lo que ya tiene dato y lo respondido en la ronda
   assert.equal(porcentajeCompleto(llena), 100);
 });
 
-test("menstruación y embarazos solo se preguntan cuando sirven para el motivo", () => {
+test("salud de la mujer: a toda mujer de más de 15 años, sin importar el motivo, y nunca por la IA", () => {
+  for (const edad of ["16", "29", "70", ""]) assert.equal(preguntarGineco({ sexo: "Femenino", edad }), true, edad);
+  for (const edad of ["15", "11"]) assert.equal(preguntarGineco({ sexo: "Femenino", edad }), false, edad);
+  assert.equal(preguntarGineco({ sexo: "Masculino", edad: "29" }), false);
   const mujer = { sexo: "Femenino", edad: "29" };
-  for (const motivo of ["Dolor de estómago", "Vómitos", "Mareo", "Abdomen abajo, lado derecho", "ardor al orinar", "Tengo un atraso"]) {
-    assert.equal(ginecoRelevante({ ...mujer, motivo }), true, motivo);
+  for (const id of ["menstruacion", "embarazos", "vidaSexual"]) {
+    assert.ok(camposPreguntables("primera", mujer).includes(id), id);
+    assert.ok(!camposPreguntables("primera", mujer, { paraIA: true }).includes(id), id);
   }
-  for (const motivo of ["Tos", "Dolor de garganta", "Fiebre", "Dolor de cabeza", "Dolor en los senos paranasales", "Mi mamá tiene gripe", ""]) {
-    assert.equal(ginecoRelevante({ ...mujer, motivo }), false, motivo);
-  }
-  assert.equal(ginecoRelevante({ sexo: "Femenino", edad: "60", motivo: "Vómitos" }), false);
-  assert.equal(ginecoRelevante({ sexo: "Femenino", edad: "11", motivo: "Vómitos" }), false);
-  assert.equal(ginecoRelevante({ sexo: "Masculino", edad: "29", motivo: "Vómitos" }), false);
-  assert.ok(!camposPreguntables("primera", { ...mujer, motivo: "Tos" }).includes("menstruacion"));
-  assert.ok(!camposPreguntables("primera", { ...mujer, motivo: "Tos" }).includes("embarazos"));
-  // La sección sigue en la ficha de la mujer: si no se preguntó, el médico lo ve.
-  assert.ok(seccionesPara("primera", mujer).some((s) => s.soloMujeres));
+  assert.deepEqual(preguntasGineco().map((p) => p.campo), ["menstruacion", "embarazos", "vidaSexual"]);
+  assert.match(preguntasGineco({ deUsted: true })[0].pregunta, /de la paciente/);
   assert.equal(motivoClinico({ motivo: "Tos", sintomas: "náuseas" }), "Tos. náuseas");
-  assert.equal(ginecoRelevante({ ...mujer, motivo: motivoClinico({ motivo: "Tos", sintomas: "náuseas" }) }), true);
 });
 
 test("un dato clínico sin preguntar dice 'No se preguntó'; un dato personal en blanco, 'No referido'", () => {
@@ -215,13 +212,11 @@ test("un dato clínico sin preguntar dice 'No se preguntó'; un dato personal en
   assert.notEqual(SIN_DATO, SIN_RESPUESTA);
 });
 
-test("las partes de la cabeza no activan las preguntas de menstruación ni se repiten", () => {
+test("las partes de la cabeza no se repiten y ambas vistas tienen 'Toda la cabeza'", () => {
   for (const vista of ["frente", "espalda"]) {
     const partes = PARTES_CABEZA[vista];
     assert.equal(new Set(partes).size, partes.length);
-    for (const parte of partes) {
-      assert.equal(ginecoRelevante({ sexo: "Femenino", edad: "30", motivo: parte }), false, parte);
-    }
+    assert.ok(partes.includes("Toda la cabeza"));
   }
   assert.ok(PARTES_CABEZA.frente.includes("Sien derecha"));
 });
