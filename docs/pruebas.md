@@ -1,6 +1,6 @@
 # Pruebas
 
-**Pruebas unitarias** (47): revisan los ayudantes de la ficha (incluido el motivo con su tiempo de evolución, la detección de un "sí" sin detalle y el orden de los antecedentes el aviso de fotos en el mensaje de texto, la escala de intensidad, las mediciones cuándo aplica la sección gineco-obstétrica, cuándo vale la pena preguntar menstruación y embarazos, "No se preguntó" frente a "No referido" y el porcentaje de avance), las reglas de las preguntas (incluida "Preguntas para el médico" siempre), la ficha guardada, la edición de antecedentes y el historial, el enlace del servicio y su número de WhatsApp, quién llena la ficha, los números y enlaces de emergencia, las partes de la cabeza (que no activan las preguntas de menstruación), y el límite por IP y por origen, con el ejecutor de pruebas que trae Node. No necesitan navegador ni llave:
+**Pruebas unitarias** (47): revisan los ayudantes de la ficha (incluido el motivo con su tiempo de evolución, la detección de un "sí" sin detalle y el orden de los antecedentes el aviso de fotos en el mensaje de texto, la escala de intensidad, las mediciones cuándo aplica la sección gineco-obstétrica y a quién se le preguntan salud de la mujer, "No se preguntó" frente a "No referido" y el porcentaje de avance), las reglas de las preguntas (salud de la mujer junta al final y "Preguntas para el médico" siempre), la ficha guardada, la edición de antecedentes y el historial, el enlace del servicio y su número de WhatsApp, quién llena la ficha, los números y enlaces de emergencia, las partes de la cabeza, y el límite por IP y por origen, con el ejecutor de pruebas que trae Node. No necesitan navegador ni llave:
 
 ```bash
 npm test
@@ -12,10 +12,10 @@ npm test
 - la repregunta cuando el paciente responde solo "sí", los botones de enfermedades y la ocupación;
 - solo se piden fotos de medicamentos (no de lesiones): aparecen en la ficha y en el PDF, y nunca van en lo que se envía a la IA;
 - las escalas del 1 al 10, las mediciones en casa y el municipio, que no se manda a la IA;
-- la sección gineco-obstétrica solo en mujeres, con "Prefiero no decir", la explicación de por qué se pregunta y los botones de hábitos;
-- una mujer que consulta por tos: no se le pregunta la menstruación y la ficha dice "No se preguntó";
+- a una mujer de más de 15 años: la ventana que explica por qué, las tres preguntas de salud de la mujer juntas al final, "Prefiero no decir" y los botones de hábitos; a una de 15 años, nada de esto;
+- lo que la IA escuchó del relato y de una respuesta grabada;
 - la escala de intensidad dentro de una pregunta, sin borrar lo que se escribió;
-- el mapa del cuerpo, de frente y de espalda, con las partes de la cabeza, que llena "Dónde";
+- el mapa del cuerpo, de frente y de espalda, con la cabeza que se marca al tocarla y sus partes, que llena "Dónde";
 - un control que carga la ficha guardada, usa la escala "¿cómo te sientes?", pregunta por la evolución y suma la visita al historial, y que "Preguntas para el médico" se hace aunque la IA ya no pregunte nada;
 - la edición de antecedentes en control sin perder el historial;
 - el borrado de la ficha guardada;
@@ -41,4 +41,4 @@ El comando compila la app, levanta la IA simulada en el puerto 3222 y la app en 
 
 **Auditoría de usabilidad** (`tests/auditoria/auditoria.mjs`): recorre la app como tres perfiles simulados y revisa accesibilidad, tamaño de botones y de letra. Cómo correrla y resultados en [auditoria.md](auditoria.md).
 
-Ver también: [Volver al README](../README.es.md)
+Ver también: [Volver al README](../README.md)

@@ -72,4 +72,4 @@ preconsulta/
 └── package.json
 ```
 
-Ver también: [Volver al README](../README.es.md)
+Ver también: [Volver al README](../README.md)

@@ -2,6 +2,30 @@
 
 Registro de las decisiones del proyecto: qué se decidió, por qué y qué se descartó. Las más recientes van primero.
 
+## 23. Mostrar lo que la IA escuchó de cada audio (8 de diciembre de 2026)
+
+**Contexto.** En una prueba, el texto del audio ya no se veía. El relato se transcribía, pero quedaba en un recuadro cerrado; las respuestas grabadas a las preguntas nunca se mostraban escritas, y en el teléfono la transcripción en vivo está apagada a propósito (decisión 8).
+
+**Decisión.** La IA devuelve también lo que dice cada audio de respuesta (`transcripciones`, [API](api.md)). La app lo muestra en la siguiente ronda y en la ficha ("Lo que escuchamos de tus audios"), y si la IA no llenó el campo de esa pregunta, lo llena con ese texto para que lo grabado no se pierda. Lo escuchado del relato se muestra abierto, y si se envió un audio y no vino texto, se avisa para que la persona revise su ficha. Las instrucciones a la IA piden transcribir palabra por palabra.
+
+**Pendiente.** Probarlo en un teléfono real con Gemini: las pruebas automáticas usan una IA simulada.
+
+## 22. La cabeza se marca al tocarla (8 de diciembre de 2026)
+
+**Contexto.** En el teléfono, tocar la cabeza en el mapa no la pintaba de rojo: solo abría la lista de partes debajo del dibujo, fuera de la pantalla, y parecía que no se podía elegir, de frente ni de espalda.
+
+**Decisión.** Tocar la cabeza la marca de inmediato como "Toda la cabeza" y trae a la vista la lista para precisar la parte (sien, frente, nuca…). Elegir una parte reemplaza a "Toda la cabeza".
+
+## 21. Salud de la mujer a toda mujer de más de 15 años, con un aviso antes (8 de diciembre de 2026)
+
+**Contexto.** La decana de Ciencias de la Salud de la universidad indicó que las preguntas de salud de la mujer (última menstruación, posibilidad de embarazo, embarazos, anticonceptivos y vida sexual) son necesarias, no solo cuando el motivo lo amerita como decía la decisión 18. Para que no se sientan invasivas, pidió que antes se explique por qué se hacen.
+
+**Decisión.**
+- Se preguntan a toda mujer de **más de 15 años** (o sin edad indicada), sin importar el motivo. Se agrega el campo "Vida sexual". El límite está en `EDAD_MIN_PREGUNTAS_GINECO` (`lib/ficha.js`).
+- Las hace la app, no la IA: van juntas en la última ronda, antes de "Preguntas para el médico", y desplazan a las preguntas de menor prioridad para no pasar de 5 por ronda.
+- Antes de la primera sale una ventana: "Las siguientes preguntas son necesarias porque un embarazo, o la posibilidad de uno, cambia qué medicamentos y estudios puede indicarte el médico y ayuda a entender tu malestar". Todas aceptan "Prefiero no decir".
+- Reemplaza la primera parte de la decisión 18. Lo demás de la 18 ("Preguntas para el médico" siempre y "No se preguntó") sigue igual.
+
 ## 20. Aviso de privacidad más visible y partes de la cabeza en el mapa (30 de noviembre de 2026)
 
 **Contexto.** En el formulario de pacientes, la desconfianza que más se repite es no saber quién ve los datos, y el médico que respondió puso la privacidad como condición para usar la app. Una paciente pidió que el aviso de que la app no da diagnósticos y de quién maneja la información se vea más, porque las personas mayores pueden no notarlo. Otra pensó que podía elegir la parte exacta de la cabeza que le dolía ([resultados de la ronda 1](feedback/resultados-ronda-1.md)).
@@ -240,4 +264,4 @@ El primer prototipo fue en Streamlit (Python). Se cambió al segundo día porque
 
 ---
 
-Ver también: [Arquitectura](arquitectura.md) · [Volver al README](../README.es.md)
+Ver también: [Arquitectura](arquitectura.md) · [Volver al README](../README.md)

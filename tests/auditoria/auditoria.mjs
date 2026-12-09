@@ -279,6 +279,12 @@ async function recorrer(navegador, perfil) {
     registro.preguntas++;
     registro.textosPreguntas.push(titulo);
     if (registro.preguntas === 1) await revisarPantalla(page, "primera pregunta", registro);
+    // Mujeres de más de 15 años: ventana de aviso antes de las preguntas de salud de la mujer.
+    const avisoGineco = page.locator("[data-aviso-gineco]");
+    if (await avisoGineco.isVisible().catch(() => false)) {
+      await revisarPantalla(page, "aviso salud de la mujer", registro);
+      await toque(avisoGineco.getByRole("button", { name: "Entendido, continuar" }));
+    }
     const escala = page.getByRole("radio", { name: "6 de 10" });
     const respuesta = page.locator("#respuesta");
     const noSe = page.getByRole("button", { name: "No sé" });

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { PARTES_CABEZA } from "@/lib/zonas";
+import { useEffect, useRef, useState } from "react";
+import { PARTES_CABEZA, TODA_LA_CABEZA } from "@/lib/zonas";
 
 // Mapa del cuerpo: la persona toca dónde le molesta (de frente o de espalda) y eso se
 // escribe en "Dónde" de la ficha. Derecha e izquierda son las del paciente: de frente,
@@ -104,6 +104,30 @@ export default function MapaDelCuerpo({ elegidos = [], onCambiar, titulo, deshab
   const etiquetas = nombres(vista);
   const partesCabeza = PARTES_CABEZA[vista];
   const cabezaElegida = elegidos.some((nombre) => partesCabeza.includes(nombre));
+  const panelCabeza = useRef(null);
+
+  // Al abrir las partes de la cabeza, la lista se trae a la vista (en el teléfono queda debajo del dibujo).
+  useEffect(() => {
+    if (cabezaAbierta) panelCabeza.current?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+  }, [cabezaAbierta]);
+
+  // Tocar la cabeza la marca de inmediato ("Toda la cabeza") y abre la lista para precisar.
+  function tocarCabeza() {
+    if (deshabilitado) return;
+    if (!cabezaElegida) onCambiar([...elegidos, TODA_LA_CABEZA]);
+    setCabezaAbierta(true);
+  }
+
+  // Elegir una parte concreta reemplaza a "Toda la cabeza", y al revés.
+  function alternarParteCabeza(nombre) {
+    if (deshabilitado) return;
+    if (elegidos.includes(nombre)) return onCambiar(elegidos.filter((n) => n !== nombre));
+    const sinCabeza =
+      nombre === TODA_LA_CABEZA
+        ? elegidos.filter((n) => !partesCabeza.includes(n))
+        : elegidos.filter((n) => n !== TODA_LA_CABEZA);
+    onCambiar([...sinCabeza, nombre]);
+  }
   const formas = vista === "espalda" ? { ...FORMAS, ...FORMAS_ESPALDA } : FORMAS;
 
   function alternar(nombre) {
@@ -166,9 +190,9 @@ export default function MapaDelCuerpo({ elegidos = [], onCambiar, titulo, deshab
         <svg viewBox="0 0 200 425" className="h-auto w-full max-w-[18rem]" role="group" aria-label={`Cuerpo visto ${vista === "frente" ? "de frente" : "de espalda"}`}>
           {orden.map((id) => {
             const esCabeza = id === "cabeza";
-            const nombre = esCabeza ? "Cabeza: elegir la parte" : etiquetas[id];
+            const nombre = esCabeza ? "Cabeza" : etiquetas[id];
             const activo = esCabeza ? cabezaElegida : elegidos.includes(nombre);
-            const tocar = () => (esCabeza ? setCabezaAbierta(!cabezaAbierta) : alternar(nombre));
+            const tocar = () => (esCabeza ? tocarCabeza() : alternar(nombre));
             return (
               <Forma
                 key={`${vista}-${id}`}
@@ -176,8 +200,7 @@ export default function MapaDelCuerpo({ elegidos = [], onCambiar, titulo, deshab
                 role="button"
                 tabIndex={0}
                 aria-label={nombre}
-                aria-pressed={esCabeza ? undefined : activo}
-                aria-expanded={esCabeza ? cabezaAbierta : undefined}
+                aria-pressed={activo}
                 onClick={tocar}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
@@ -209,9 +232,9 @@ export default function MapaDelCuerpo({ elegidos = [], onCambiar, titulo, deshab
       </p>
 
       {cabezaAbierta && (
-        <div className="mt-3 rounded-2xl border border-borde bg-slate-50 p-3" data-partes-cabeza>
-          <p className="text-sm font-medium text-slate-700">¿En qué parte de la cabeza?</p>
-          <BotonesDeZonas nombres={partesCabeza} elegidos={elegidos} onAlternar={alternar} etiqueta="Partes de la cabeza" />
+        <div ref={panelCabeza} className="mt-3 scroll-mt-24 rounded-2xl border border-borde bg-slate-50 p-3" data-partes-cabeza>
+          <p className="text-sm font-medium text-slate-700">Marcamos la cabeza. ¿Quieres decir en qué parte?</p>
+          <BotonesDeZonas nombres={partesCabeza} elegidos={elegidos} onAlternar={alternarParteCabeza} etiqueta="Partes de la cabeza" />
           <button
             type="button"
             onClick={() => setCabezaAbierta(false)}
@@ -235,7 +258,7 @@ export default function MapaDelCuerpo({ elegidos = [], onCambiar, titulo, deshab
         <BotonesDeZonas
           nombres={orden.flatMap((id) => (id === "cabeza" ? partesCabeza : [etiquetas[id]]))}
           elegidos={elegidos}
-          onAlternar={alternar}
+          onAlternar={(n) => (partesCabeza.includes(n) ? alternarParteCabeza(n) : alternar(n))}
           etiqueta={`Zonas ${vista === "frente" ? "de frente" : "de espalda"}`}
           data-lista-zonas
         />

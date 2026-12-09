@@ -15,7 +15,7 @@ App: https://preconsulta-iota.vercel.app/ · Artículo: [De un audio a una ficha
 
 ## Resultados del feedback
 
-Detalle completo, cruces y respuestas abiertas en [docs/feedback/resultados.md](docs/feedback/resultados.md).
+Detalle completo, cruces y respuestas abiertas en [docs/feedback/resultados.md](../feedback/resultados.md).
 
 | Indicador | Resultado | Meta | ¿Se cumple? |
 | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ Detalle completo, cruces y respuestas abiertas en [docs/feedback/resultados.md](
 3. **Las mejoras que vinieron del feedback anterior funcionaron.** El mapa del cuerpo, los botones y "No sé" / "No aplica" fueron lo más útil, y la duda de si "responde un médico" desapareció.
 4. **El valor depende de que la ficha llegue sola.** La crítica más fuerte fue que llenar la ficha y luego enviarla es "doble trabajo". Para el paciente, el valor está en que la información le llegue al médico sin pasos extra.
 5. **La hipótesis principal sigue sin comprobarse.** Sin médicos ni consultas reales no se puede saber si la ficha llega más completa sin alargar la consulta (H1 y H4), ni si la voz ayuda más a quien tiene menos estudios o más edad (H3), porque ese grupo no respondió.
-6. **El modelo de negocio apunta a la clínica.** Los pacientes no quieren pagar; prefieren que lo haga la clínica o el seguro, lo que coincide con la [hipótesis H5](docs/hipotesis.md).
+6. **El modelo de negocio apunta a la clínica.** Los pacientes no quieren pagar; prefieren que lo haga la clínica o el seguro, lo que coincide con la [hipótesis H5](../hipotesis.md).
 
 ## Aprendizajes
 
@@ -66,13 +66,13 @@ Detalle completo, cruces y respuestas abiertas en [docs/feedback/resultados.md](
 - Pedirle a la IA una forma (esquema JSON) y no un texto hizo que la ficha fuera predecible.
 - Las pruebas automáticas encontraron errores de diseño (la IA cambiaba lo que el paciente eligió). Las pruebas con IA simulada no reemplazan a la IA real.
 - Revisar `npm audit` antes de cada entrega evitó quedar bloqueada por una versión insegura de Next.js.
-- Escribir cada decisión con su porqué (13 en [decisiones.md](docs/decisiones.md)) permitió responder rápido a cada pregunta del jefe y de los usuarios.
+- Escribir cada decisión con su porqué (13 en [decisiones.md](../decisiones.md)) permitió responder rápido a cada pregunta del jefe y de los usuarios.
 
 ## Qué quedó listo en este repositorio
 
 - App publicada en Vercel con la versión final (commit `71ee46b` y siguientes).
-- Documentación al día: [README](README.es.md), [arquitectura](docs/arquitectura.md), [API](docs/api.md), [decisiones](docs/decisiones.md), [pruebas](docs/pruebas.md), [plan](docs/plan.md) e [hipótesis](docs/hipotesis.md).
-- Feedback: [sesiones](docs/feedback/sesiones.md), [resumen](docs/feedback/resumen.md), [resultados del formulario](docs/feedback/resultados.md) y los formularios de [pacientes](docs/feedback/formulario-pacientes.md) y [médicos](docs/feedback/formulario-medicos.md).
+- Documentación al día: [README](../../README.md), [arquitectura](../arquitectura.md), [API](../api.md), [decisiones](../decisiones.md), [pruebas](../pruebas.md), [plan](../plan.md) e [hipótesis](../hipotesis.md).
+- Feedback: [sesiones](../feedback/sesiones.md), [resumen](../feedback/resumen.md), [resultados del formulario](../feedback/resultados.md) y los formularios de [pacientes](../feedback/formulario-pacientes.md) y [médicos](../feedback/formulario-medicos.md).
 - Pruebas: 34 unitarias y 18 de punta a punta, pasando.
 - Se quitaron del repositorio los PDF de ejemplo con nombres de personas reales.
 - Artículo publicado con todo el proceso, por fases.

@@ -66,6 +66,10 @@ http
       const partes = Array.isArray(peticion.input) ? peticion.input : [];
       const texto = partes.find((p) => p.type === "text")?.text ?? "";
       const hayAudio = partes.some((p) => p.type === "audio");
+      // Números de pregunta de los audios de respuesta ("Audio con la respuesta hablada a la pregunta 2:").
+      const audiosDeRespuesta = partes
+        .filter((p) => p.type === "text" && /respuesta hablada a la pregunta (\d+)/.test(p.text))
+        .map((p) => Number(p.text.match(/pregunta (\d+)/)[1]));
 
       // Palabra clave para probar el manejo de errores de la app.
       if (texto.includes("SIMULAR_LIMITE")) {
@@ -142,6 +146,10 @@ http
           ficha: completar ? primeraCompleta : primeraInicial,
           preguntas: completar ? preguntasSiguientes : preguntasRonda1,
         };
+      }
+
+      if (completar) {
+        salida.transcripciones = audiosDeRespuesta.map((n) => ({ pregunta: n, texto: "Como un seis de diez, me late fuerte" }));
       }
 
       // Misma forma que la respuesta real: el texto del modelo va dentro de "steps".

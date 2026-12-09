@@ -1,10 +1,12 @@
 # SPEC: PreConsulta, etapa 3 (4 de noviembre al 9 de diciembre de 2026)
 
-Fork de [CatherineBatres/preconsulta](https://github.com/CatherineBatres/preconsulta). La etapa anterior terminó con la app publicada y 14 respuestas de pacientes ([ESTADO-2-11](ESTADO-2-11.md), [resultados](docs/feedback/resultados.md)). Con tan pocas respuestas no se puede decidir si la app es válida, así que esta etapa cambia a quién se le pregunta y cómo.
+Fork de [CatherineBatres/preconsulta](https://github.com/CatherineBatres/preconsulta). La etapa anterior terminó con la app publicada y 14 respuestas de pacientes ([ESTADO-2-11](docs/estado/ESTADO-2-11.md), [resultados](docs/feedback/resultados.md)). Con tan pocas respuestas no se puede decidir si la app es válida, así que esta etapa cambia a quién se le pregunta y cómo.
 
 Versión revisada el 3 de noviembre de 2026, después de la reunión con el jefe del Innovation Lab: el feedback se dirige a **enfermería**, que es quien llena la ficha en la preconsulta, y a los pacientes que faltaron. Se suma una [auditoría de usabilidad y seguridad](docs/auditoria.md) y un camino hacia un trabajo científico.
 
 Actualizado el 17 de noviembre de 2026: la entrega final pasa al **9 de diciembre** y el trabajo se ordena en tres issues: [#1](https://github.com/innovationlabug/preconsulta/issues/1) (SPEC único, enlace o QR del servicio y "¿Quién llena esta ficha?"), [#2](https://github.com/innovationlabug/preconsulta/issues/2) (letra grande, preguntas en audio, relato opcional y consentimiento) y [#3](https://github.com/innovationlabug/preconsulta/issues/3) (validación con enfermería y sesiones observadas). Este es el único SPEC del repositorio.
+
+**Cierre, 9 de diciembre de 2026:** resultados, conclusiones y lo que pasa a la siguiente etapa en [ESTADO-9-12.md](ESTADO-9-12.md). La columna "Issue y estado" está al día.
 
 ## Objetivo
 
@@ -35,10 +37,10 @@ Comprobar, con enfermería y con pacientes de distintos perfiles, si PreConsulta
 | 5 | **Modo asistido:** enfermería o un familiar llena la ficha con el paciente, y el PDF dice quién la llenó | Preconsulta a cargo de enfermería; comentario sobre adultos mayores | #1 · hecho (17 nov) |
 | 6 | **Escuchar las preguntas:** un botón que lee cada pregunta en voz alta | Hay que leer unas 1,100 a 1,300 palabras antes de la ficha | #2 · hecho (17 nov) |
 | 7 | **QR de la sala de espera o enlace del servicio** que ya dice a quién va la ficha, sin base de datos | "Que le llegue a mi médico"; "la gracia es automatizar" | #1 · hecho (17 nov): página `/servicio` |
-| 8 | **Conteo anónimo:** fichas empezadas y terminadas, voz o texto, minutos y si fue asistida, sin guardar contenido | Medir H2 y H3 | Pendiente |
+| 8 | **Conteo anónimo:** fichas empezadas y terminadas, voz o texto, minutos y si fue asistida, sin guardar contenido | Medir H2 y H3 | Pasa a la siguiente etapa |
 | 9 | **Relato opcional** cuando el motivo, el mapa y la escala ya dicen lo principal | Lo más lento para 8 de 14 | #2 · hecho (17 nov) |
-| 10 | **Correcciones pequeñas:** dibujo de la espalda, primera pantalla del tutorial y texto del aviso de alarma revisado con enfermería o un médico | Respuestas abiertas de pacientes | Hecho el dibujo de la espalda; aviso de alarma pendiente de revisión con enfermería |
-| 11 | **Protocolo del estudio de factibilidad** para un comité de ética | Ver el [documento de evidencia](#trabajo-científico) | #3 · 2 al 9 de diciembre |
+| 10 | **Correcciones pequeñas:** dibujo de la espalda, primera pantalla del tutorial y texto del aviso de alarma revisado con enfermería o un médico | Respuestas abiertas de pacientes | Hecho el dibujo de la espalda y la cabeza que se marca al tocarla; aviso de alarma pendiente de revisión con enfermería |
+| 11 | **Protocolo del estudio de factibilidad** para un comité de ética | Ver el [documento de evidencia](#trabajo-científico) | #3 · pasa a la siguiente etapa |
 
 Cada cambio lleva sus pruebas (unitarias y de punta a punta con la IA simulada), su decisión en `docs/decisiones.md`, una corrida de la [auditoría](tests/auditoria/auditoria.mjs) y una prueba en teléfono real con Gemini antes de darlo por terminado.
 
